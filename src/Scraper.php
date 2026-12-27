@@ -31,7 +31,16 @@ final class Scraper
         $maxPage = 1;
         $fingerprints = [];
         for ($page = 1; $page <= $maxPage; ++$page) {
-            $result = $this->parser->parse($this->fetcher->fetch(self::url($page)), $page);
+            try {
+                $html = $this->fetcher->fetch(self::url($page));
+            } catch (HttpStatusException $error) {
+                if ($page > 1 && $this->isPaginationEndRedirect($error, $page)) {
+                    $maxPage = $page - 1;
+                    break;
+                }
+                throw $error;
+            }
+            $result = $this->parser->parse($html, $page);
             $ids = array_keys($result['jobs']);
             sort($ids);
             $fingerprint = hash('sha256', implode(',', $ids));
@@ -44,6 +53,38 @@ final class Scraper
             $progress?->__invoke($page, $maxPage, count($jobs));
         }
         return ['jobs' => $jobs, 'pages' => $maxPage];
+    }
+
+    private function isPaginationEndRedirect(HttpStatusException $error, int $page): bool
+    {
+        if ($error->statusCode !== 301 && $error->statusCode !== 302) {
+            return false;
+        }
+        if ($error->location === '') {
+            return false;
+        }
+        $parts = parse_url($error->location);
+        if (!is_array($parts)) {
+            return false;
+        }
+        if (isset($parts['host']) && $parts['host'] !== 'en.cvbankas.lt') {
+            return false;
+        }
+        $path = $parts['path'] ?? '/';
+        if ($path !== '' && $path !== '/') {
+            return false;
+        }
+        parse_str($parts['query'] ?? '', $query);
+        if (($query['padalinys'][0] ?? null) !== '76') {
+            return false;
+        }
+        if (!isset($query['page'])) {
+            return true;
+        }
+
+        return is_scalar($query['page'])
+            && ctype_digit((string) $query['page'])
+            && (int) $query['page'] < $page;
     }
 
     /**

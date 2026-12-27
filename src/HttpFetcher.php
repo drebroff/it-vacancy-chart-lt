@@ -58,7 +58,7 @@ final class HttpFetcher implements HtmlFetcher
                 $delay = max(2 * $attempt, min(30, ctype_digit($retryAfter) ? (int) $retryAfter : 0));
                 continue;
             }
-            throw new RuntimeException('HTTP '.$status.' while fetching '.$url);
+            throw new HttpStatusException($status, $url, $response->getHeaderLine('Location'));
         }
         throw new RuntimeException('Unable to fetch '.$url);
     }
