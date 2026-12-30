@@ -1,23 +1,23 @@
 {
-    "date": "2026-12-29",
-    "total_vacancies": 193,
+    "date": "2026-12-30",
+    "total_vacancies": 200,
     "pages": 4,
     "counts": {
-        "helpdesk": 35,
-        "python": 32,
-        "security": 32,
-        "devops": 19,
-        "javascript": 18,
-        "pm": 18,
+        "python": 34,
+        "helpdesk": 34,
+        "security": 33,
+        "devops": 23,
+        "javascript": 19,
+        "pm": 19,
         "analyst": 16,
-        "java": 10,
+        "java": 11,
         "ai": 10,
+        "qa": 9,
         "sap": 8,
-        "qa": 8,
+        "php": 7,
         "dotnet": 6,
-        "php": 6,
+        "network": 6,
         "dynamics": 5,
-        "network": 5,
         "salesforce": 3,
         "servicenow": 3,
         "hr": 3,
@@ -28,5 +28,5 @@
         "rust": 0,
         "ruby": 0
     },
-    "generated_at": "2026-12-29T12:00:19+00:00"
+    "generated_at": "2026-12-30T11:34:20+00:00"
 }
